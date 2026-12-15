@@ -18,14 +18,47 @@ class EmployeeController extends Controller
     /**
      * Mostrar listado de empleados.
      */
-    public function index()
-    {
-        $employees = Employee::with('department')
-            ->orderBy('first_name')
-            ->paginate(15);
+        public function index(Request $request)
+        {
+            $query = Employee::with('department');
 
-        return view('employees.index', compact('employees'));
-    }
+            // Buscar por número, nombre, apellido, correo o puesto.
+            if ($request->filled('search')) {
+                $search = $request->search;
+
+                $query->where(function ($q) use ($search) {
+                    $q->where('employee_code', 'like', "%{$search}%")
+                        ->orWhere('first_name', 'like', "%{$search}%")
+                        ->orWhere('last_name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('position', 'like', "%{$search}%")
+                        ->orWhereHas('department', function ($departmentQuery) use ($search) {
+                            $departmentQuery->where('name', 'like', "%{$search}%");
+                        });
+                });
+            }
+
+            // Filtrar por estado.
+            if ($request->filled('status')) {
+                $query->where('status', $request->status);
+            }
+
+            // Filtrar por departamento.
+            if ($request->filled('department_id')) {
+                $query->where('department_id', $request->department_id);
+            }
+
+            $employees = $query
+                ->orderBy('first_name')
+                ->paginate(15)
+                ->withQueryString();
+
+            $departments = Department::where('is_active', true)
+                ->orderBy('name')
+                ->get();
+
+            return view('employees.index', compact('employees', 'departments'));
+        }
 
     /**
      * Mostrar formulario de registro.

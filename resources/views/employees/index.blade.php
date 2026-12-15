@@ -59,6 +59,70 @@
         {{ session('error') }}
     </div>
 @endif
+{{-- Buscador y filtros --}}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+
+        <form action="{{ route('employees.index') }}" method="GET" id="employeeSearchForm">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-5">
+                    <label for="employeeSearch" class="form-label fw-semibold">
+                        Buscar empleado
+                    </label>
+                    <input
+                        type="text"
+                        name="search"
+                        id="employeeSearch"
+                        class="form-control"
+                        placeholder="Número, nombre, correo o puesto..."
+                        value="{{ request('search') }}"
+                    >
+                </div>
+
+                <div class="col-md-3">
+                    <label for="employeeStatus" class="form-label fw-semibold">
+                        Estado
+                    </label>
+                    <select name="status" id="employeeStatus" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option value="active" @selected(request('status') === 'active')>
+                            Activos
+                        </option>
+                        <option value="inactive" @selected(request('status') === 'inactive')>
+                            Inactivos
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="employeeDepartment" class="form-label fw-semibold">
+                        Departamento
+                    </label>
+                    <select name="department_id" id="employeeDepartment" class="form-select">
+                        <option value="">Todos</option>
+                        @foreach($departments as $department)
+                            <option value="{{ $department->id }}"
+                                @selected(request('department_id') == $department->id)>
+                                {{ $department->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="col-md-1">
+                    <a href="{{ route('employees.index') }}"
+                       class="btn btn-outline-secondary w-100"
+                       title="Limpiar filtros">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+</div>
 
 <!-- Tabla de empleados -->
 <div class="card stat-card">
@@ -166,4 +230,22 @@
 
 </div>
 
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('employeeSearchForm');
+    const search = document.getElementById('employeeSearch');
+    const status = document.getElementById('employeeStatus');
+    const department = document.getElementById('employeeDepartment');
+
+    let timeout = null;
+
+    search.addEventListener('input', function () {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => form.submit(), 500);
+    });
+
+    status.addEventListener('change', () => form.submit());
+    department.addEventListener('change', () => form.submit());
+});
+</script>
 @endsection
