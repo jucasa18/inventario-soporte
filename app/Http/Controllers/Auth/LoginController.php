@@ -28,12 +28,14 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        // Buscar al usuario y comprobar que esté activo.
+        // Comprobar que la cuenta esté activa.
         $credentials['is_active'] = true;
 
         // Intentar autenticar al usuario.
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-
+        if (! Auth::attempt(
+            $credentials,
+            $request->boolean('remember')
+        )) {
             throw ValidationException::withMessages([
                 'email' => 'Las credenciales son incorrectas o la cuenta está inactiva.',
             ]);
@@ -42,8 +44,32 @@ class LoginController extends Controller
         // Regenerar la sesión por seguridad.
         $request->session()->regenerate();
 
-        // Redirigir al panel principal.
-        return redirect()->intended(route('dashboard'));
+        // Obtener el rol del usuario autenticado.
+        $role = Auth::user()->role?->slug;
+
+        // Definir el panel correspondiente a cada rol.
+        $routes = [
+            'administrador' => 'dashboard',
+            'supervisor' => 'supervisor.dashboard',
+            'tecnico-soporte' => 'tecnico.dashboard',
+            'empleado' => 'empleado.dashboard',
+        ];
+
+        // Comprobar que el usuario tenga un rol válido.
+        if (! isset($routes[$role])) {
+            Auth::logout();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')
+                ->withErrors([
+                    'email' => 'Tu cuenta no tiene un rol válido.',
+                ]);
+        }
+
+        // Redirigir según el rol.
+        return redirect()->route($routes[$role]);
     }
 
     /**

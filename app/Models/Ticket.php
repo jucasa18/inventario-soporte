@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-
+use App\Models\TicketEmailLog;
 class Ticket extends Model
 {
     use HasFactory, SoftDeletes;
@@ -80,5 +80,13 @@ class Ticket extends Model
     public function histories(): HasMany
     {
         return $this->hasMany(TicketHistory::class);
+    }
+
+        /**
+     * Historial de notificaciones por correo del ticket.
+     */
+    public function emailLogs()
+    {
+        return $this->hasMany(TicketEmailLog::class);
     }
 }
