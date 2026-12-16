@@ -1,283 +1,302 @@
 <!DOCTYPE html>
-
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>@yield('title', 'Inventario y Soporte')</title>
+    <title>@yield('title', 'Inventario y Soporte')</title>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet">
-<link rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">      
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
-<style>
-    body {
-    background: #f1f5f9;
-    font-family: Arial, sans-serif;
-}
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-.sidebar {
-    min-height: 100vh;
-    background: #172554;
-    color: white;
-    padding: 25px 15px;
-}
+    <style>
+        body {
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
 
-.sidebar-brand {
-    font-size: 18px;
-    font-weight: bold;
-    text-align: center;
-    padding: 10px 5px 20px;
-    color: white;
-}
-.sidebar-user {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 10px;
-    margin: 10px 0 18px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
-}
+        .sidebar {
+            min-height: 100vh;
+            background: #172554;
+            color: white;
+            padding: 25px 15px;
+        }
 
-.sidebar-avatar {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #3b82f6;
-    color: white;
-    font-size: 20px;
-    font-weight: bold;
-    border-radius: 50%;
-}
+        .sidebar-brand {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px 5px 20px;
+            color: white;
+        }
 
-.sidebar-user-info {
-    min-width: 0;
-}
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 10px;
+            margin: 10px 0 18px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+        }
 
-.sidebar-user-name {
-    color: white;
-    font-size: 13px;
-    font-weight: bold;
-    overflow-wrap: anywhere;
-}
+        .sidebar-avatar {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #3b82f6;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 50%;
+        }
 
-.sidebar-user-info small {
-    color: #94a3b8;
-    font-size: 11px;
-}
+        .sidebar-user-info {
+            min-width: 0;
+        }
 
-.sidebar-section {
-    color: #94a3b8;
-    font-size: 11px;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin: 22px 12px 8px;
-}
+        .sidebar-user-name {
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
 
-.sidebar a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: #cbd5e1;
-    text-decoration: none;
-    padding: 11px 13px;
-    border-radius: 8px;
-    margin-bottom: 5px;
-    transition: all .2s ease;
-}
+        .sidebar-user-info small {
+            color: #94a3b8;
+            font-size: 11px;
+        }
 
-.sidebar a i {
-    font-size: 18px;
-    width: 22px;
-    text-align: center;
-}
+        .sidebar-section {
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 22px 12px 8px;
+        }
 
-.sidebar a:hover,
-.sidebar a.active {
-    background: #1e40af;
-    color: white;
-}
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 11px 13px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: all .2s ease;
+        }
 
-.sidebar-divider {
-    border-color: #334155;
-    margin: 20px 0;
-}
+        .sidebar a i {
+            font-size: 18px;
+            width: 22px;
+            text-align: center;
+        }
 
-.sidebar-logout {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    width: 100%;
-    padding: 11px;
-    border-radius: 8px;
-}
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #1e40af;
+            color: white;
+        }
 
-.main-content {
-    padding: 30px;
-}
+        .sidebar-divider {
+            border-color: #334155;
+            margin: 20px 0;
+        }
 
-.stat-card {
-    border: none;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, .06);
-}
+        .sidebar-logout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: 100%;
+            padding: 11px;
+            border-radius: 8px;
+        }
 
-.stat-number {
-    font-size: 30px;
-    font-weight: bold;
-}
-</style>
+        .main-content {
+            padding: 30px;
+        }
 
-@stack('styles')
+        .stat-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, .06);
+        }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: bold;
+        }
+    </style>
+
+    @stack('styles')
 
 </head>
 
 <body>
 
-<div class="container-fluid">
-    <div class="row">
+    <div class="container-fluid">
+        <div class="row">
 
-   <!-- Menú lateral -->
-        <aside class="col-md-2 sidebar">
+            {{-- Menú lateral --}}
+            <aside class="col-md-2 sidebar">
 
-            <div class="sidebar-brand">
-                <i class="bi bi-pc-display-horizontal me-2"></i>
-                Inventario y Soporte
-            </div>
-            {{-- Información del usuario conectado --}}
-                <div class="sidebar-user">
-
-                    <div class="sidebar-avatar">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                    </div>
-
-                    <div class="sidebar-user-info">
-                        <div class="sidebar-user-name">
-                            {{ auth()->user()->name }}
-                        </div>
-
-                        <small>
-                            {{ auth()->user()->role?->name ?? 'Usuario' }}
-                        </small>
-                    </div>
-
+                <div class="sidebar-brand">
+                    <i class="bi bi-pc-display-horizontal me-2"></i>
+                    Inventario y Soporte
                 </div>
 
-            <hr class="sidebar-divider">
+                {{-- Todo el menú requiere una sesión activa --}}
+                @auth
 
-            {{-- Principal --}}
-            <div class="sidebar-section">Principal</div>
+                    {{-- Información del usuario conectado --}}
+                    <div class="sidebar-user">
 
-            @if(auth()->user()->role?->slug === 'administrador')
-                <a href="{{ route('dashboard') }}"
-                class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <i class="bi bi-house-door"></i>
-                    Inicio
-                </a>
-            @elseif(auth()->user()->role?->slug === 'supervisor')
-                <a href="{{ route('supervisor.dashboard') }}"
-                class="{{ request()->routeIs('supervisor.dashboard') ? 'active' : '' }}">
-                    <i class="bi bi-house-door"></i>
-                    Inicio
-                </a>
-            @elseif(auth()->user()->role?->slug === 'tecnico-soporte')
-                <a href="{{ route('tecnico.dashboard') }}"
-                class="{{ request()->routeIs('tecnico.dashboard') ? 'active' : '' }}">
-                    <i class="bi bi-house-door"></i>
-                    Inicio
-                </a>
-            @elseif(auth()->user()->role?->slug === 'empleado')
-                <a href="{{ route('empleado.dashboard') }}"
-                class="{{ request()->routeIs('empleado.dashboard') ? 'active' : '' }}">
-                    <i class="bi bi-house-door"></i>
-                    Inicio
-                </a>
-            @endif
+                        <div class="sidebar-avatar">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                        </div>
 
-            {{-- Gestión de personal --}}
-            @if(in_array(auth()->user()->role?->slug, ['administrador', 'supervisor']))
+                        <div class="sidebar-user-info">
+                            <div class="sidebar-user-name">
+                                {{ auth()->user()->name }}
+                            </div>
 
-                <div class="sidebar-section">Gestión de personal</div>
+                            <small>
+                                {{ auth()->user()->role?->name ?? 'Usuario' }}
+                            </small>
+                        </div>
 
-                <a href="{{ route('employees.index') }}"
-                class="{{ request()->routeIs('employees.*') ? 'active' : '' }}">
-                    <i class="bi bi-people"></i>
-                    Empleados
-                </a>
+                    </div>
 
-                @if(auth()->user()->role?->slug === 'administrador')
-                    <a href="{{ route('users.index') }}"
-                    class="{{ request()->routeIs('users.*') ? 'active' : '' }}">
-                        <i class="bi bi-person-gear"></i>
-                        Usuarios
+                    <hr class="sidebar-divider">
+
+                    {{-- Principal --}}
+                    <div class="sidebar-section">Principal</div>
+
+                    @if(auth()->user()->role?->slug === 'administrador')
+
+                        <a href="{{ route('dashboard') }}"
+                           class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                            <i class="bi bi-house-door"></i>
+                            Inicio
+                        </a>
+
+                    @elseif(auth()->user()->role?->slug === 'supervisor')
+
+                        <a href="{{ route('supervisor.dashboard') }}"
+                           class="{{ request()->routeIs('supervisor.dashboard') ? 'active' : '' }}">
+                            <i class="bi bi-house-door"></i>
+                            Inicio
+                        </a>
+
+                    @elseif(auth()->user()->role?->slug === 'tecnico-soporte')
+
+                        <a href="{{ route('tecnico.dashboard') }}"
+                           class="{{ request()->routeIs('tecnico.dashboard') ? 'active' : '' }}">
+                            <i class="bi bi-house-door"></i>
+                            Inicio
+                        </a>
+
+                    @elseif(auth()->user()->role?->slug === 'empleado')
+
+                        <a href="{{ route('empleado.dashboard') }}"
+                           class="{{ request()->routeIs('empleado.dashboard') ? 'active' : '' }}">
+                            <i class="bi bi-house-door"></i>
+                            Inicio
+                        </a>
+
+                    @endif
+
+                    {{-- Gestión de personal --}}
+                    @if(in_array(auth()->user()->role?->slug, ['administrador', 'supervisor']))
+
+                        <div class="sidebar-section">Gestión de personal</div>
+
+                        <a href="{{ route('employees.index') }}"
+                           class="{{ request()->routeIs('employees.*') ? 'active' : '' }}">
+                            <i class="bi bi-people"></i>
+                            Empleados
+                        </a>
+
+                        @if(auth()->user()->role?->slug === 'administrador')
+
+                            <a href="{{ route('users.index') }}"
+                               class="{{ request()->routeIs('users.*') ? 'active' : '' }}">
+                                <i class="bi bi-person-gear"></i>
+                                Usuarios
+                            </a>
+
+                        @endif
+
+                    @endif
+
+                    {{-- Soporte técnico --}}
+                    <div class="sidebar-section">Soporte técnico</div>
+
+                    <a href="{{ route('tickets.index') }}"
+                       class="{{ request()->routeIs('tickets.*') ? 'active' : '' }}">
+
+                        <i class="bi bi-ticket-perforated"></i>
+
+                        @if(auth()->user()->role?->slug === 'empleado')
+                            Mis tickets
+                        @else
+                            Tickets
+                        @endif
+
                     </a>
-                @endif
 
-            @endif
+                    {{-- Administración --}}
+                    @if(auth()->user()->role?->slug === 'administrador')
 
-            {{-- Soporte técnico --}}
-            <div class="sidebar-section">Soporte técnico</div>
+                        <div class="sidebar-section">Administración</div>
 
-            <a href="{{ route('tickets.index') }}"
-            class="{{ request()->routeIs('tickets.*') ? 'active' : '' }}">
-                <i class="bi bi-ticket-perforated"></i>
-                @if(auth()->user()->role?->slug === 'empleado')
-                    Mis tickets
-                @else
-                    Tickets
-                @endif
-            </a>
+                        <a href="{{ route('emails.history') }}"
+                           class="{{ request()->routeIs('emails.history') ? 'active' : '' }}">
+                            <i class="bi bi-envelope"></i>
+                            Historial de correos
+                        </a>
 
-            {{-- Administración --}}
-            @if(auth()->user()->role?->slug === 'administrador')
+                    @endif
 
-                <div class="sidebar-section">Administración</div>
+                    {{-- Cuenta --}}
+                    <hr class="sidebar-divider">
 
-                <a href="{{ route('emails.history') }}"
-                class="{{ request()->routeIs('emails.history') ? 'active' : '' }}">
-                    <i class="bi bi-envelope"></i>
-                    Historial de correos
-                </a>
+                    <div class="sidebar-section">Mi cuenta</div>
 
-            @endif
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
 
-            {{-- Cuenta --}}
-            <hr class="sidebar-divider">
+                        <button type="submit" class="btn btn-outline-light sidebar-logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Cerrar sesión
+                        </button>
+                    </form>
 
-            <div class="sidebar-section">Mi cuenta</div>
+                @endauth
 
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
+            </aside>
 
-                <button type="submit" class="btn btn-outline-light sidebar-logout">
-                    <i class="bi bi-box-arrow-right"></i>
-                    Cerrar sesión
-                </button>
-            </form>
+            {{-- Contenido principal --}}
+            <main class="col-md-10 main-content">
 
-</aside>
+                @yield('content')
 
-    <!-- Contenido principal -->
-    <main class="col-md-10 main-content">
+            </main>
 
-        @yield('content')
+        </div>
+    </div>
 
-    </main>
-
-</div>
-
-</div>
-
-@stack('scripts')
+    @stack('scripts')
 
 </body>
 </html>

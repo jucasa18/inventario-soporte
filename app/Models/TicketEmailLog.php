@@ -16,6 +16,7 @@ class TicketEmailLog extends Model
         'status',
         'error_message',
         'sent_at',
+        'email_category',
     ];
 
     protected function casts(): array

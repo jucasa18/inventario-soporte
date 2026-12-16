@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 class TicketEmailLogController extends Controller
 {
     /**
-     * Mostrar el historial de correos enviados.
+     * Mostrar historial de correos electrónicos.
      */
     public function index(Request $request)
     {
@@ -24,7 +24,12 @@ class TicketEmailLogController extends Controller
             $query->where('recipient_type', $request->recipient_type);
         }
 
-        // Buscar por folio, correo o destinatario.
+        // Filtrar por categoría de correo.
+        if ($request->filled('email_category')) {
+            $query->where('email_category', $request->email_category);
+        }
+
+        // Buscar por destinatario, correo, asunto o folio.
         if ($request->filled('search')) {
             $search = $request->search;
 
@@ -33,19 +38,23 @@ class TicketEmailLogController extends Controller
                     ->orWhere('recipient_email', 'like', "%{$search}%")
                     ->orWhere('subject', 'like', "%{$search}%")
                     ->orWhereHas('ticket', function ($ticketQuery) use ($search) {
-                        $ticketQuery->where('ticket_number', 'like', "%{$search}%");
+                        $ticketQuery->where(
+                            'ticket_number',
+                            'like',
+                            "%{$search}%"
+                        );
                     });
             });
         }
 
-       // Estadísticas generales de correos.
+        // Estadísticas generales.
         $totalEnviados = TicketEmailLog::where('status', 'sent')->count();
 
         $totalFallidos = TicketEmailLog::where('status', 'failed')->count();
 
         $totalPendientes = TicketEmailLog::where('status', 'pending')->count();
 
-        // Historial paginado con filtros.
+        // Obtener registros paginados.
         $emailLogs = $query
             ->latest()
             ->paginate(15)
@@ -57,5 +66,5 @@ class TicketEmailLogController extends Controller
             'totalFallidos',
             'totalPendientes'
         ));
-        }
+    }
 }

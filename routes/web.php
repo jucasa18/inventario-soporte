@@ -7,6 +7,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketEmailLogController;
 use App\Http\Controllers\TicketAttachmentController;
+use App\Http\Controllers\Auth\PasswordResetController;
 
 /*
 |--------------------------------------------------------------------------
@@ -72,6 +73,21 @@ Route::get('/empleado/dashboard', function () {
 Route::resource('employees', EmployeeController::class)
     ->middleware(['auth', 'role:administrador,supervisor']);
 
+
+
+
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])
+    ->name('password.reset');
+
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+    ->name('password.store');
+
+Route::get('/forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])
+    ->name('password.request');
+
+Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])
+    ->name('password.email');
+
 /*
 |--------------------------------------------------------------------------
 | Módulo de usuarios
@@ -134,6 +150,8 @@ Route::middleware('auth')->group(function () {
     
 
 });
+
+
 
 /*
 |--------------------------------------------------------------------------

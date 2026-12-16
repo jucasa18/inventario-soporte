@@ -136,6 +136,13 @@
 
             </div>
 
+
+            <div class="text-end mb-3">
+                <a href="{{ route('password.request') }}" class="text-decoration-none">
+                    ¿Olvidaste tu contraseña?
+                </a>
+            </div>
+
             <div class="form-check mb-4">
 
                 <input

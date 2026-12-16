@@ -14,6 +14,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use App\Mail\TicketAssignedToTechnician;
 use App\Mail\TicketAssignedToEmployee;
+use App\Mail\TicketCreatedConfirmation;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use App\Models\TicketEmailLog;
@@ -83,6 +84,7 @@ class TicketController extends Controller
 
             return view('tickets.index', compact('tickets'));
         }
+
     /**
      * Mostrar formulario para crear un ticket.
      */
@@ -244,8 +246,53 @@ class TicketController extends Controller
             return $ticket;
         });
 
+        // NUEVO: cargar información necesaria para el correo.
+        $ticket->load([
+            'employee.department',
+            'category',
+            'equipment',
+        ]);
+
+        // NUEVO: enviar confirmación al empleado y registrar el resultado.
+        $employee = $ticket->employee;
+
+        if ($employee && $employee->email) {
+
+            $emailLog = TicketEmailLog::create([
+                'ticket_id' => $ticket->id,
+                'recipient_name' => $employee->first_name.' '.$employee->last_name,
+                'recipient_email' => $employee->email,
+                'recipient_type' => 'empleado',
+                'subject' => 'Confirmación de registro de ticket: '.$ticket->ticket_number,
+                'status' => 'pending',
+                'email_category' => 'ticket',
+            ]);
+
+            try {
+                Mail::to($employee->email)
+                    ->send(new TicketCreatedConfirmation($ticket));
+
+                $emailLog->update([
+                    'status' => 'sent',
+                    'sent_at' => now(),
+                ]);
+
+            } catch (\Throwable $e) {
+                $emailLog->update([
+                    'status' => 'failed',
+                    'error_message' => $e->getMessage(),
+                ]);
+
+                Log::error('Error al enviar la confirmación de registro del ticket.', [
+                    'ticket_id' => $ticket->id,
+                    'email' => $employee->email,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
         return redirect()->route('tickets.pdf', $ticket)
-    ->with('success', 'Ticket registrado correctamente.');
+            ->with('success', 'Ticket registrado correctamente.');
     }
 
 /**
@@ -281,6 +328,7 @@ public function show(Ticket $ticket)
 
     return view('tickets.show', compact('ticket'));
 }
+
 /**
  * Asignar un ticket a un técnico y enviar notificaciones.
  */
@@ -706,6 +754,7 @@ public function assign(Request $request, Ticket $ticket)
                 ->route('tickets.show', $ticket)
                 ->with('success', 'Tu ticket fue cancelado correctamente.');
         }
+
         /**
          * Generar y descargar el comprobante PDF del ticket.
          */
@@ -838,6 +887,7 @@ public function assign(Request $request, Ticket $ticket)
                 ->route('tickets.show', $ticket)
                 ->with('success', 'Has confirmado la solución. El ticket quedó cerrado.');
         }
+
         public function rejectByEmployee(Request $request, Ticket $ticket)
         {
             $user = auth()->user();

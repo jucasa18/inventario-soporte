@@ -4,6 +4,7 @@ namespace App\Services;
 use App\Models\AuditLog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;
 
 class AuditService
 {
@@ -18,8 +19,15 @@ class AuditService
     ): AuditLog {
         $request = request();
 
+        $userId = Auth::id();
+
+        // Evitar referencias a usuarios que ya no existen.
+        if ($userId !== null && !User::whereKey($userId)->exists()) {
+            $userId = null;
+        }
+
         return AuditLog::create([
-            'user_id' => Auth::id(),
+            'user_id' => $userId,
             'event' => $event,
             'module' => $module,
             'description' => $description,

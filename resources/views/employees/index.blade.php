@@ -5,27 +5,7 @@
 @section('content')
 
 
-{{-- Mostrar credenciales de la cuenta recién creada --}}
-@if(session('temporary_password') && session('account_email'))
-    <div class="alert alert-warning">
-        <h5>Cuenta de acceso creada</h5>
 
-        <p>
-            <strong>Correo:</strong>
-            {{ session('account_email') }}
-        </p>
-
-        <p>
-            <strong>Contraseña temporal:</strong>
-            <code>{{ session('temporary_password') }}</code>
-        </p>
-
-        <p class="mb-0">
-            Entrega estas credenciales al empleado.
-            La contraseña no se volverá a mostrar.
-        </p>
-    </div>
-@endif
 
 
 
@@ -50,6 +30,13 @@
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show">
         {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
+@if(session('warning'))
+    <div class="alert alert-warning alert-dismissible fade show">
+        {{ session('warning') }}
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 @endif
