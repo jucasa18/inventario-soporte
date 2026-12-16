@@ -10,17 +10,48 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    /**
-     * Mostrar todos los usuarios registrados.
-     */
-    public function index()
-    {
-        $users = User::with(['role', 'employee'])
-            ->orderBy('name')
-            ->paginate(15);
+    
+        /**
+         * Mostrar usuarios con búsqueda y filtros.
+         */
+        public function index(Request $request)
+        {
+            $query = User::with(['role', 'employee']);
 
-        return view('users.index', compact('users'));
-    }
+            // Buscar por nombre, correo o número de empleado.
+            if ($request->filled('search')) {
+                $search = $request->search;
+
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhereHas('employee', function ($employeeQuery) use ($search) {
+                            $employeeQuery->where('employee_code', 'like', "%{$search}%");
+                        });
+                });
+            }
+
+            // Filtrar por estado.
+            if ($request->filled('status')) {
+                $query->where('is_active', $request->status);
+            }
+
+            // Filtrar por rol.
+            if ($request->filled('role_id')) {
+                $query->where('role_id', $request->role_id);
+            }
+
+            $users = $query
+                ->orderBy('name')
+                ->paginate(15)
+                ->withQueryString();
+
+            $roles = Role::where('is_active', true)
+                ->orderBy('name')
+                ->get();
+
+            return view('users.index', compact('users', 'roles'));
+        }
 
     /**
      * Mostrar formulario para editar un usuario.
