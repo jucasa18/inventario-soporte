@@ -8,6 +8,7 @@ use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketEmailLogController;
 use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\SessionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -151,6 +152,16 @@ Route::middleware('auth')->group(function () {
 
 });
 
+    // Administración de sesiones activas
+    Route::middleware(['auth', 'role:administrador'])->group(function () {
+
+    Route::get('/sessions', [SessionController::class, 'index'])
+        ->name('sessions.index');
+
+    Route::delete('/sessions/{sessionId}', [SessionController::class, 'destroy'])
+        ->name('sessions.destroy');
+
+});
 
 
 /*

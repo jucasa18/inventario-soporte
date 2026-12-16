@@ -255,15 +255,21 @@
 
                     </a>
 
-                    {{-- Administración --}}
+                   {{-- Administración --}}
                     @if(auth()->user()->role?->slug === 'administrador')
 
                         <div class="sidebar-section">Administración</div>
 
                         <a href="{{ route('emails.history') }}"
-                           class="{{ request()->routeIs('emails.history') ? 'active' : '' }}">
+                        class="{{ request()->routeIs('emails.history') ? 'active' : '' }}">
                             <i class="bi bi-envelope"></i>
                             Historial de correos
+                        </a>
+
+                        <a href="{{ route('sessions.index') }}"
+                        class="{{ request()->routeIs('sessions.*') ? 'active' : '' }}">
+                            <i class="bi bi-display"></i>
+                            Sesiones activas
                         </a>
 
                     @endif

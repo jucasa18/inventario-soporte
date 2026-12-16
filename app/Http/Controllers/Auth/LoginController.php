@@ -22,16 +22,13 @@ class LoginController extends Controller
      */
     public function login(Request $request)
     {
-        // Validar los campos recibidos.
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
-        // Comprobar que la cuenta esté activa.
         $credentials['is_active'] = true;
 
-        // Intentar autenticar al usuario.
         if (! Auth::attempt(
             $credentials,
             $request->boolean('remember')
@@ -44,8 +41,15 @@ class LoginController extends Controller
         // Regenerar la sesión por seguridad.
         $request->session()->regenerate();
 
+        // Registrar el identificador de la sesión activa.
+        $user = Auth::user();
+
+        $user->forceFill([
+            'active_session_id' => $request->session()->getId(),
+        ])->save();
+
         // Obtener el rol del usuario autenticado.
-        $role = Auth::user()->role?->slug;
+        $role = $user->role?->slug;
 
         // Definir el panel correspondiente a cada rol.
         $routes = [
@@ -57,6 +61,10 @@ class LoginController extends Controller
 
         // Comprobar que el usuario tenga un rol válido.
         if (! isset($routes[$role])) {
+            $user->forceFill([
+                'active_session_id' => null,
+            ])->save();
+
             Auth::logout();
 
             $request->session()->invalidate();
@@ -68,7 +76,6 @@ class LoginController extends Controller
                 ]);
         }
 
-        // Redirigir según el rol.
         return redirect()->route($routes[$role]);
     }
 
@@ -77,12 +84,18 @@ class LoginController extends Controller
      */
     public function logout(Request $request)
     {
+        $user = Auth::user();
+
+        // Liberar el identificador de la sesión activa.
+        if ($user) {
+            $user->forceFill([
+                'active_session_id' => null,
+            ])->save();
+        }
+
         Auth::logout();
 
-        // Invalidar la sesión actual.
         $request->session()->invalidate();
-
-        // Regenerar el token CSRF.
         $request->session()->regenerateToken();
 
         return redirect()->route('login')

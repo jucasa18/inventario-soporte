@@ -11,10 +11,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
    ->withMiddleware(function (Middleware $middleware) {
+
         // Registrar middleware para controlar el acceso por roles.
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureRole::class,
         ]);
+
+        // Verificar que cada usuario utilice una sola sesión activa.
+        $middleware->appendToGroup(
+            'web',
+            \App\Http\Middleware\EnsureSingleSession::class
+        );
 
     })
     ->withExceptions(function (Exceptions $exceptions) {
