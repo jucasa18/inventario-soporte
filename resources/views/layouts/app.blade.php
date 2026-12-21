@@ -256,6 +256,33 @@
                     </a>
 
                    {{-- Administración --}}
+
+                                        {{-- Inventario --}}
+                        @if(in_array(auth()->user()->role?->slug, [
+                            'administrador',
+                            'supervisor',
+                            'tecnico-soporte'
+                        ]))
+
+                            <div class="sidebar-section">Inventario</div>
+
+                            <a href="{{ route('consumables.index') }}"
+                            class="{{ request()->routeIs('consumables.*') ? 'active' : '' }}">
+                                <i class="bi bi-box-seam"></i>
+                                Consumibles
+                            </a>
+
+                            @if(in_array(auth()->user()->role?->slug, ['administrador', 'supervisor']))
+
+                                <a href="{{ route('consumable-categories.index') }}"
+                                class="{{ request()->routeIs('consumable-categories.*') ? 'active' : '' }}">
+                                    <i class="bi bi-tags"></i>
+                                    Categorías
+                                </a>
+
+                            @endif
+
+                        @endif
                     @if(auth()->user()->role?->slug === 'administrador')
 
                         <div class="sidebar-section">Administración</div>

@@ -9,6 +9,10 @@ use App\Http\Controllers\TicketEmailLogController;
 use App\Http\Controllers\TicketAttachmentController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\ConsumableController;
+use App\Http\Controllers\ConsumableMovementController;
+use App\Http\Controllers\ConsumableCategoryController;
+use App\Models\Consumable;
 
 /*
 |--------------------------------------------------------------------------
@@ -38,8 +42,31 @@ Route::post('/logout', [LoginController::class, 'logout'])
     ->name('logout');
 
 // Panel del administrador.
+// Panel del administrador.
 Route::get('/dashboard', function () {
-    return view('dashboard');
+
+    // Consumibles activos registrados.
+    $totalConsumables = Consumable::where('is_active', true)
+        ->count();
+
+    // Consumibles que necesitan reabastecimiento.
+    $lowStockCount = Consumable::where('is_active', true)
+        ->whereColumn('stock', '<=', 'minimum_stock')
+        ->count();
+
+    // Listado de consumibles que necesitan compra.
+    $lowStockConsumables = Consumable::with('category')
+        ->where('is_active', true)
+        ->whereColumn('stock', '<=', 'minimum_stock')
+        ->orderBy('stock')
+        ->get();
+
+    return view('dashboard', compact(
+        'totalConsumables',
+        'lowStockCount',
+        'lowStockConsumables'
+    ));
+
 })
     ->middleware(['auth', 'role:administrador'])
     ->name('dashboard');
@@ -161,6 +188,55 @@ Route::middleware('auth')->group(function () {
     Route::delete('/sessions/{sessionId}', [SessionController::class, 'destroy'])
         ->name('sessions.destroy');
 
+});
+
+    // Consulta y movimientos de consumibles.
+    Route::middleware([
+        'auth',
+        'role:administrador,supervisor,tecnico-soporte'
+    ])->group(function () {
+
+        // Listado de consumibles.
+        Route::get('/consumables', [ConsumableController::class, 'index'])
+            ->name('consumables.index');
+
+        // Historial de movimientos.
+        Route::get('/consumables/{consumable}/movements', [ConsumableMovementController::class, 'index'])
+            ->name('consumables.movements.index');
+
+        // Formulario para registrar movimientos.
+        Route::get('/consumables/{consumable}/movements/create', [ConsumableMovementController::class, 'create'])
+            ->name('consumables.movements.create');
+
+        // Guardar movimientos.
+        Route::post('/consumables/{consumable}/movements', [ConsumableMovementController::class, 'store'])
+            ->name('consumables.movements.store');
+    });
+
+// Administración de consumibles.
+Route::middleware([
+    'auth',
+    'role:administrador,supervisor'
+])->group(function () {
+
+    Route::get('/consumables/create', [ConsumableController::class, 'create'])
+        ->name('consumables.create');
+
+    Route::post('/consumables', [ConsumableController::class, 'store'])
+        ->name('consumables.store');
+
+    Route::get('/consumables/{consumable}/edit', [ConsumableController::class, 'edit'])
+        ->name('consumables.edit');
+
+    Route::put('/consumables/{consumable}', [ConsumableController::class, 'update'])
+        ->name('consumables.update');
+
+    Route::delete('/consumables/{consumable}', [ConsumableController::class, 'destroy'])
+        ->name('consumables.destroy');
+
+   Route::resource('consumable-categories', ConsumableCategoryController::class)
+    ->except(['show'])
+    ->middleware(['auth', 'role:administrador,supervisor']);
 });
 
 
