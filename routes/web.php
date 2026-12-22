@@ -13,6 +13,8 @@ use App\Http\Controllers\ConsumableController;
 use App\Http\Controllers\ConsumableMovementController;
 use App\Http\Controllers\ConsumableCategoryController;
 use App\Models\Consumable;
+use App\Http\Controllers\EquipmentController;
+use App\Http\Controllers\EquipmentCategoryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -239,6 +241,21 @@ Route::middleware([
     ->middleware(['auth', 'role:administrador,supervisor']);
 });
 
+    // Inventario de equipos.
+    Route::middleware(['auth', 'role:administrador,supervisor,tecnico-soporte'])->group(function () {
+        Route::resource('equipment', EquipmentController::class);
+    });
+
+    // Administración de categorías de equipos.
+    Route::middleware(['auth', 'role:administrador,supervisor'])->group(function () {
+        Route::resource('equipment-categories', EquipmentCategoryController::class)
+            ->except(['show', 'destroy']);
+
+        Route::patch(
+            '/equipment-categories/{equipmentCategory}/toggle-status',
+            [EquipmentCategoryController::class, 'toggleStatus']
+        )->name('equipment-categories.toggle-status');
+    });
 
 /*
 |--------------------------------------------------------------------------

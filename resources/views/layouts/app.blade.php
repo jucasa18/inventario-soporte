@@ -271,6 +271,18 @@
                                 <i class="bi bi-box-seam"></i>
                                 Consumibles
                             </a>
+                            <a href="{{ route('equipment.index') }}"
+                            class="{{ request()->routeIs('equipment.*') ? 'active' : '' }}">
+                                <i class="bi bi-pc-display"></i>
+                                Equipos
+                            </a>
+                            @if(auth()->user()->role->slug === 'administrador' || auth()->user()->role->slug === 'supervisor')
+                            <a href="{{ route('equipment-categories.index') }}"
+                            class="{{ request()->routeIs('equipment-categories.*') ? 'active' : '' }}">
+                                <i class="bi bi-tags"></i>
+                                Categorías de equipos
+                            </a>
+                           @endif
 
                             @if(in_array(auth()->user()->role?->slug, ['administrador', 'supervisor']))
 
