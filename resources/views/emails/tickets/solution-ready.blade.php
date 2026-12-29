@@ -1,109 +1,339 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Solución lista para validar</title>
-</head>
+@extends('emails.layouts.base')
 
-<body style="margin: 0; padding: 20px; background-color: #f4f4f4; font-family: Arial, sans-serif; color: #333;">
+@section('title', 'Solución lista para validar')
 
-    <div style="max-width: 650px; margin: 0 auto; background-color: #ffffff; border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
+@section('content')
 
-        <!-- Encabezado -->
-        <div style="background-color: #172554; padding: 25px; text-align: center;">
-            <h1 style="margin: 0; color: #ffffff; font-size: 25px;">
-                RECAM LÁSER
-            </h1>
+    <!-- Título del correo -->
+    <h2 style="margin: 0 0 20px 0;
+               font-size: 23px;
+               line-height: 30px;
+               font-weight: bold;
+               color: #172554;">
+        ¡Tu ticket tiene una nueva solución!
+    </h2>
 
-            <p style="margin: 8px 0 0; color: #ffffff; font-size: 14px;">
-                Sistema de Inventario y Soporte Técnico
-            </p>
-        </div>
+    <!-- Saludo -->
+    <p style="margin: 0 0 15px 0;
+              font-size: 15px;
+              line-height: 24px;">
+        Hola {{ $ticket->employee?->first_name ?? 'usuario' }},
+    </p>
 
-        <!-- Contenido -->
-        <div style="padding: 30px; line-height: 1.6;">
+    <p style="margin: 0 0 20px 0;
+              font-size: 15px;
+              line-height: 24px;">
+        El técnico de soporte ha registrado una solución para tu solicitud.
+        Ahora puedes ingresar al sistema para revisarla y confirmar si tu
+        problema quedó resuelto.
+    </p>
 
-            <h2 style="color: #172554; margin-top: 0;">
-                ¡Tu ticket tiene una nueva solución!
-            </h2>
+    <!-- Información del ticket -->
+    <table role="presentation"
+           width="100%"
+           cellpadding="0"
+           cellspacing="0"
+           border="0"
+           bgcolor="#f3f4f6"
+           style="width: 100%;
+                  background-color: #f3f4f6;
+                  border: 1px solid #e5e7eb;
+                  table-layout: fixed;">
 
-            <p>
-                Hola {{ $ticket->employee?->first_name ?? 'usuario' }},
-            </p>
+        <!-- Encabezado de información -->
+        <tr>
+            <td colspan="2"
+                bgcolor="#e5e7eb"
+                style="padding: 12px 15px;
+                       font-size: 15px;
+                       font-weight: bold;
+                       color: #172554;">
+                Información del ticket
+            </td>
+        </tr>
 
-            <p>
-                El técnico de soporte ha registrado una solución para tu solicitud.
-                Ahora puedes ingresar al sistema para revisarla y confirmar si tu
-                problema quedó resuelto.
-            </p>
+        <!-- Folio -->
+        <tr>
+            <td width="38%"
+                valign="top"
+                style="padding: 12px 15px;
+                       border-bottom: 1px solid #e5e7eb;
+                       font-weight: bold;
+                       color: #374151;">
+                Folio:
+            </td>
 
-            <!-- Información del ticket -->
-            <div style="background-color: #f3f4f6; padding: 20px; border-radius: 6px; margin: 20px 0;">
+            <td width="62%"
+                valign="top"
+                style="padding: 12px 15px;
+                       border-bottom: 1px solid #e5e7eb;
+                       font-weight: bold;
+                       color: #172554;
+                       word-wrap: break-word;">
+                {{ $ticket->ticket_number }}
+            </td>
+        </tr>
 
-                <h3 style="margin-top: 0; color: #172554;">
-                    Información del ticket
-                </h3>
+        <!-- Asunto -->
+        <tr>
+            <td valign="top"
+                style="padding: 12px 15px;
+                       border-bottom: 1px solid #e5e7eb;
+                       font-weight: bold;
+                       color: #374151;">
+                Asunto:
+            </td>
 
-                <p style="margin: 8px 0;">
-                    <strong>Folio:</strong> {{ $ticket->ticket_number }}
+            <td valign="top"
+                style="padding: 12px 15px;
+                       border-bottom: 1px solid #e5e7eb;
+                       word-wrap: break-word;">
+                {{ $ticket->title }}
+            </td>
+        </tr>
+
+        <!-- Técnico asignado -->
+        <tr>
+            <td valign="top"
+                style="padding: 12px 15px;
+                       border-bottom: 1px solid #e5e7eb;
+                       font-weight: bold;
+                       color: #374151;">
+                Técnico:
+            </td>
+
+            <td valign="top"
+                style="padding: 12px 15px;
+                       border-bottom: 1px solid #e5e7eb;
+                       font-weight: bold;
+                       color: #172554;
+                       word-wrap: break-word;">
+                {{ $ticket->assignedUser?->name ?? 'No disponible' }}
+            </td>
+        </tr>
+
+        <!-- Estado actual -->
+        <tr>
+            <td valign="top"
+                style="padding: 12px 15px;
+                       font-weight: bold;
+                       color: #374151;">
+                Estado:
+            </td>
+
+            <td valign="top"
+                style="padding: 12px 15px;
+                       font-weight: bold;
+                       color: #7c3aed;">
+                {{ config('tickets.statuses')[$ticket->status] ?? $ticket->status }}
+            </td>
+        </tr>
+
+    </table>
+
+    <!-- Espacio entre secciones -->
+    <table role="presentation"
+           width="100%"
+           cellpadding="0"
+           cellspacing="0"
+           border="0">
+        <tr>
+            <td height="25"
+                style="height: 25px;
+                       font-size: 1px;
+                       line-height: 25px;">
+                &nbsp;
+            </td>
+        </tr>
+    </table>
+
+    <!-- Título de la solución -->
+    <h3 style="margin: 0 0 12px 0;
+               font-size: 18px;
+               line-height: 25px;
+               font-weight: bold;
+               color: #172554;">
+        Solución registrada
+    </h3>
+
+    <!-- Solución registrada por el técnico -->
+    <table role="presentation"
+           width="100%"
+           cellpadding="0"
+           cellspacing="0"
+           border="0"
+           bgcolor="#eff6ff"
+           style="width: 100%;
+                  background-color: #eff6ff;
+                  table-layout: fixed;">
+
+        <tr>
+            <td width="4"
+                bgcolor="#2563eb"
+                style="width: 4px;
+                       background-color: #2563eb;
+                       font-size: 1px;">
+                &nbsp;
+            </td>
+
+            <td valign="top"
+                style="padding: 18px;
+                       font-size: 15px;
+                       line-height: 24px;
+                       color: #333333;
+                       word-wrap: break-word;">
+
+                {!! nl2br(e($ticket->resolution ?? 'Sin descripción de solución.')) !!}
+
+            </td>
+        </tr>
+
+    </table>
+
+    <!-- Espacio entre secciones -->
+    <table role="presentation"
+           width="100%"
+           cellpadding="0"
+           cellspacing="0"
+           border="0">
+        <tr>
+            <td height="25"
+                style="height: 25px;
+                       font-size: 1px;
+                       line-height: 25px;">
+                &nbsp;
+            </td>
+        </tr>
+    </table>
+
+    <!-- Indicaciones para validar la solución -->
+    <table role="presentation"
+           width="100%"
+           cellpadding="0"
+           cellspacing="0"
+           border="0"
+           bgcolor="#fffbeb"
+           style="width: 100%;
+                  background-color: #fffbeb;
+                  border: 1px solid #fde68a;">
+
+        <tr>
+            <td valign="top"
+                style="padding: 18px;
+                       font-size: 15px;
+                       line-height: 24px;
+                       color: #78350f;">
+
+                <p style="margin: 0 0 10px 0;
+                          font-size: 16px;
+                          font-weight: bold;
+                          color: #92400e;">
+                    Importante: validación de la solución
                 </p>
 
-                <p style="margin: 8px 0;">
-                    <strong>Asunto:</strong> {{ $ticket->title }}
+                <p style="margin: 0 0 12px 0;">
+                    Ingresa al sistema y revisa la solución registrada
+                    por el técnico.
                 </p>
 
-                <p style="margin: 8px 0;">
-                    <strong>Técnico:</strong> {{ $ticket->assignedUser?->name ?? 'No disponible' }}
+                <p style="margin: 0 0 10px 0;">
+                    <strong style="color: #15803d;">
+                        Confirmar solución:
+                    </strong>
+                    Si el problema quedó resuelto, el ticket se cerrará.
                 </p>
 
-            </div>
+                <p style="margin: 0;">
+                    <strong style="color: #b91c1c;">
+                        Rechazar solución:
+                    </strong>
+                    Si el problema continúa, puedes rechazarla
+                    indicando el motivo.
+                </p>
 
-            <!-- Solución registrada -->
-            <h3 style="color: #172554;">
-                Solución registrada
-            </h3>
+            </td>
+        </tr>
 
-            <div style="padding: 15px; background-color: #f3f4f6; border-left: 4px solid #2563eb; border-radius: 4px; white-space: pre-line;">
-                {{ $ticket->resolution ?? 'Sin descripción de solución.' }}
-            </div>
+    </table>
 
-            <!-- Indicaciones -->
-            <p style="margin-top: 25px;">
-                <strong>Importante:</strong> Ingresa al sistema y revisa la solución.
-                Si el problema continúa, puedes rechazarla indicando el motivo.
-            </p>
+    <!-- Espacio entre secciones -->
+    <table role="presentation"
+           width="100%"
+           cellpadding="0"
+           cellspacing="0"
+           border="0">
+        <tr>
+            <td height="20"
+                style="height: 20px;
+                       font-size: 1px;
+                       line-height: 20px;">
+                &nbsp;
+            </td>
+        </tr>
+    </table>
 
-            <p>
-                Si confirmas que el problema quedó resuelto, el ticket se cerrará.
-            </p>
+    <!-- Botón compatible con Outlook -->
+    <table role="presentation"
+           width="100%"
+           cellpadding="0"
+           cellspacing="0"
+           border="0">
 
-            <!-- Botón -->
-            <div style="text-align: center; margin: 30px 0;">
-                <a href="{{ route('tickets.show', $ticket) }}"
-                   style="display: inline-block; padding: 12px 25px; background-color: #2563eb; color: #ffffff; text-decoration: none; border-radius: 5px; font-weight: bold;">
-                    Revisar solución
-                </a>
-            </div>
+        <tr>
+            <td align="center"
+                style="padding: 10px 0 25px 0;">
 
-            <p>
-                Gracias por utilizar nuestro sistema de soporte técnico.
-            </p>
+                <table role="presentation"
+                       align="center"
+                       cellpadding="0"
+                       cellspacing="0"
+                       border="0">
 
-        </div>
+                    <tr>
+                        <td align="center"
+                            valign="middle"
+                            bgcolor="#2563eb"
+                            style="background-color: #2563eb;
+                                   mso-padding-alt: 14px 28px;">
 
-        <!-- Pie -->
-        <div style="background-color: #f3f4f6; padding: 18px; text-align: center; font-size: 12px; color: #777;">
-            <p style="margin: 0;">
-                RECAM LÁSER | Departamento de Sistemas
-            </p>
+                            <a href="{{ route('tickets.show', $ticket) }}"
+                               target="_blank"
+                               style="display: inline-block;
+                                      padding: 14px 28px;
+                                      mso-padding-alt: 0;
+                                      font-family: Arial, Helvetica, sans-serif;
+                                      font-size: 15px;
+                                      line-height: 20px;
+                                      font-weight: bold;
+                                      color: #ffffff;
+                                      text-decoration: none;">
+                                Revisar solución
+                            </a>
 
-            <p style="margin: 5px 0 0;">
-                Este es un mensaje automático. Por favor, no respondas a este correo.
-            </p>
-        </div>
+                        </td>
+                    </tr>
 
-    </div>
+                </table>
 
-</body>
-</html>
+            </td>
+        </tr>
+
+    </table>
+
+    <!-- Despedida -->
+    <p style="margin: 0;
+              font-size: 15px;
+              line-height: 24px;">
+        Gracias por utilizar nuestro sistema de soporte técnico.
+    </p>
+
+    <p style="margin: 15px 0 0 0;
+              font-size: 15px;
+              line-height: 24px;
+              font-weight: bold;
+              color: #172554;">
+        Departamento de Sistemas<br>
+        RECAM LÁSER
+    </p>
+
+@endsection

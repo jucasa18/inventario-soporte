@@ -1,71 +1,236 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tu ticket ha sido asignado</title>
-</head>
+@extends('emails.layouts.base')
 
-<body style="margin: 0; padding: 20px; font-family: Arial, sans-serif; color: #333; line-height: 1.6; background-color: #f9fafb;">
+@section('title', 'Tu ticket ha sido asignado')
 
-    <div style="max-width: 650px; margin: auto; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; background-color: #ffffff;">
+@section('content')
 
-        <div style="background-color: #172554; color: white; padding: 25px; text-align: center;">
-            <h2 style="margin: 0;">RECAM LÁSER</h2>
-            <p style="margin-bottom: 0;">Sistema de Inventario y Soporte Técnico</p>
-        </div>
+    <!-- Título del correo -->
+    <h2 style="margin: 0 0 20px 0;
+               font-size: 23px;
+               line-height: 30px;
+               font-weight: bold;
+               color: #172554;">
+        ¡Tu ticket ha sido asignado!
+    </h2>
 
-        <div style="padding: 30px;">
+    <!-- Saludo -->
+    <p style="margin: 0 0 15px 0;
+              font-size: 15px;
+              line-height: 24px;">
+        Hola {{ $ticket->employee?->first_name ?? 'usuario' }},
+    </p>
 
-            <h2 style="color: #172554;">¡Tu ticket ha sido asignado!</h2>
+    <p style="margin: 0 0 20px 0;
+              font-size: 15px;
+              line-height: 24px;">
+        Te informamos que tu solicitud de soporte técnico ya fue
+        asignada a un técnico, quien dará seguimiento a tu reporte.
+    </p>
 
-            <p>
-                Hola {{ $ticket->employee?->first_name ?? 'usuario' }},
-            </p>
+    <!-- Información del ticket -->
+    <table role="presentation"
+           width="100%"
+           cellpadding="0"
+           cellspacing="0"
+           border="0"
+           bgcolor="#f3f4f6"
+           style="width: 100%;
+                  background-color: #f3f4f6;
+                  border: 1px solid #e5e7eb;
+                  table-layout: fixed;">
 
-            <p>
-                Te informamos que tu solicitud de soporte técnico ya fue asignada
-                a un técnico, quien dará seguimiento a tu reporte.
-            </p>
+        <!-- Encabezado de información -->
+        <tr>
+            <td colspan="2"
+                bgcolor="#e5e7eb"
+                style="padding: 12px 15px;
+                       font-size: 15px;
+                       font-weight: bold;
+                       color: #172554;">
+                Información de tu solicitud
+            </td>
+        </tr>
 
-            <div style="background-color: #f3f4f6; padding: 20px; border-radius: 6px;">
+        <!-- Folio -->
+        <tr>
+            <td width="38%"
+                valign="top"
+                style="padding: 12px 15px;
+                       border-bottom: 1px solid #e5e7eb;
+                       font-weight: bold;
+                       color: #374151;">
+                Folio:
+            </td>
 
-                <p><strong>Folio:</strong> {{ $ticket->ticket_number }}</p>
+            <td width="62%"
+                valign="top"
+                style="padding: 12px 15px;
+                       border-bottom: 1px solid #e5e7eb;
+                       font-weight: bold;
+                       color: #172554;
+                       word-wrap: break-word;">
+                {{ $ticket->ticket_number }}
+            </td>
+        </tr>
 
-                <p><strong>Asunto:</strong> {{ $ticket->title }}</p>
+        <!-- Asunto -->
+        <tr>
+            <td valign="top"
+                style="padding: 12px 15px;
+                       border-bottom: 1px solid #e5e7eb;
+                       font-weight: bold;
+                       color: #374151;">
+                Asunto:
+            </td>
 
-                <p><strong>Técnico asignado:</strong> {{ $ticket->assignedUser?->name ?? 'No disponible' }}</p>
+            <td valign="top"
+                style="padding: 12px 15px;
+                       border-bottom: 1px solid #e5e7eb;
+                       word-wrap: break-word;">
+                {{ $ticket->title }}
+            </td>
+        </tr>
 
-                <p>
-                    <strong>Estado:</strong>
+        <!-- Técnico asignado -->
+        <tr>
+            <td valign="top"
+                style="padding: 12px 15px;
+                       border-bottom: 1px solid #e5e7eb;
+                       font-weight: bold;
+                       color: #374151;">
+                Técnico asignado:
+            </td>
+
+            <td valign="top"
+                style="padding: 12px 15px;
+                       border-bottom: 1px solid #e5e7eb;
+                       font-weight: bold;
+                       color: #172554;
+                       word-wrap: break-word;">
+                {{ $ticket->assignedUser?->name ?? 'No disponible' }}
+            </td>
+        </tr>
+
+        <!-- Estado -->
+        <tr>
+            <td valign="top"
+                style="padding: 12px 15px;
+                       font-weight: bold;
+                       color: #374151;">
+                Estado:
+            </td>
+
+            <td valign="top"
+                style="padding: 12px 15px;">
+
+                @php
+                    $statusColor = match ($ticket->status) {
+                        'open' => '#2563eb',
+                        'assigned' => '#2563eb',
+                        'in_progress' => '#a16207',
+                        'pending' => '#c2410c',
+                        'pending_confirmation' => '#7c3aed',
+                        'resolved', 'closed' => '#15803d',
+                        'cancelled' => '#b91c1c',
+                        default => '#374151',
+                    };
+                @endphp
+
+                <strong style="color: {{ $statusColor }};">
                     {{ config('tickets.statuses')[$ticket->status] ?? $ticket->status }}
-                </p>
+                </strong>
 
-            </div>
+            </td>
+        </tr>
 
-            <p>
-                Puedes consultar el estado y seguimiento de tu solicitud
-                desde el siguiente enlace.
-            </p>
+    </table>
 
-            <p style="text-align: center; margin: 30px 0;">
-                <a href="{{ $url }}"
-                   style="display: inline-block; background-color: #2563eb; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px;">
-                    Consultar mi ticket
-                </a>
-            </p>
+    <!-- Espacio entre secciones -->
+    <table role="presentation"
+           width="100%"
+           cellpadding="0"
+           cellspacing="0"
+           border="0">
+        <tr>
+            <td height="20"
+                style="height: 20px;
+                       font-size: 1px;
+                       line-height: 20px;">
+                &nbsp;
+            </td>
+        </tr>
+    </table>
 
-            <p>
-                Gracias por utilizar nuestro sistema de soporte técnico.
-            </p>
+    <!-- Instrucciones -->
+    <p style="margin: 0 0 20px 0;
+              font-size: 15px;
+              line-height: 24px;">
+        Puedes consultar el estado y seguimiento de tu solicitud
+        desde el siguiente enlace.
+    </p>
 
-        </div>
+    <!-- Botón compatible con Outlook -->
+    <table role="presentation"
+           width="100%"
+           cellpadding="0"
+           cellspacing="0"
+           border="0">
 
-        <div style="background-color: #f3f4f6; padding: 15px; text-align: center; font-size: 12px; color: #666;">
-            RECAM LÁSER | Departamento de Sistemas
-        </div>
+        <tr>
+            <td align="center"
+                style="padding: 10px 0 25px 0;">
 
-    </div>
+                <table role="presentation"
+                       align="center"
+                       cellpadding="0"
+                       cellspacing="0"
+                       border="0">
 
-</body>
-</html>
+                    <tr>
+                        <td align="center"
+                            valign="middle"
+                            bgcolor="#2563eb"
+                            style="background-color: #2563eb;
+                                   mso-padding-alt: 14px 28px;">
+
+                            <a href="{{ $url }}"
+                               target="_blank"
+                               style="display: inline-block;
+                                      padding: 14px 28px;
+                                      mso-padding-alt: 0;
+                                      font-family: Arial, Helvetica, sans-serif;
+                                      font-size: 15px;
+                                      line-height: 20px;
+                                      font-weight: bold;
+                                      color: #ffffff;
+                                      text-decoration: none;">
+                                Consultar mi ticket
+                            </a>
+
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+
+    </table>
+
+    <!-- Despedida -->
+    <p style="margin: 0;
+              font-size: 15px;
+              line-height: 24px;">
+        Gracias por utilizar nuestro sistema de soporte técnico.
+    </p>
+
+    <p style="margin: 15px 0 0 0;
+              font-size: 15px;
+              line-height: 24px;
+              font-weight: bold;
+              color: #172554;">
+        Departamento de Sistemas<br>
+        RECAM LÁSER
+    </p>
+
+@endsection
