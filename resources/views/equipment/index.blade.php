@@ -6,23 +6,22 @@
 
 <div class="container-fluid">
 
-    {{-- Encabezado --}}
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-        <div>
-            <h2 class="fw-bold mb-1">
-                <i class="bi bi-pc-display-horizontal me-2"></i>
-                Inventario de equipos
-            </h2>
-            <p class="text-muted mb-0">
-                Administración y control de equipos de RECAM LÁSER.
-            </p>
-        </div>
+        {{-- Encabezado --}}
+        <div class="d-flex justify-content-end align-items-center mb-4 flex-wrap gap-2">
 
-        <a href="{{ route('equipment.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-1"></i>
-            Registrar equipo
-        </a>
-    </div>
+            <a href="{{ route('equipment.import.create') }}"
+            class="btn btn-outline-success">
+                <i class="bi bi-file-earmark-excel"></i>
+                Importar equipos
+            </a>
+
+            <a href="{{ route('equipment.create') }}"
+            class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i>
+                Nuevo equipo
+            </a>
+
+        </div>
 
     {{-- Mensajes --}}
     @if(session('success'))

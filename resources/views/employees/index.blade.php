@@ -20,9 +20,24 @@
         </p>
     </div>
 
-    <a href="{{ route('employees.create') }}" class="btn btn-primary">
+  <div class="d-flex justify-content-end gap-2 flex-wrap ms-auto">
+
+    @if(auth()->user()->role?->slug === 'administrador')
+
+        <a href="{{ route('employees.import.create') }}"
+           class="btn btn-outline-success">
+            <i class="bi bi-file-earmark-excel"></i>
+            Importar empleados
+        </a>
+
+    @endif
+
+    <a href="{{ route('employees.create') }}"
+       class="btn btn-primary">
         + Registrar empleado
     </a>
+
+</div>
 
 </div>
 

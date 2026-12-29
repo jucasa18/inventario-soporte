@@ -15,6 +15,9 @@ use App\Http\Controllers\ConsumableCategoryController;
 use App\Models\Consumable;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\EquipmentCategoryController;
+use App\Http\Controllers\EquipmentImportController;
+use App\Http\Controllers\EmployeeImportController;
+use App\Http\Controllers\EquipmentAssignmentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -93,6 +96,18 @@ Route::get('/empleado/dashboard', function () {
 })
     ->middleware(['auth', 'role:empleado'])
     ->name('empleado.dashboard');
+
+
+    // Importación masiva de empleados.
+    Route::middleware(['auth', 'role:administrador'])->group(function () {
+
+        Route::get('employees/import', [EmployeeImportController::class, 'create'])
+            ->name('employees.import.create');
+
+        Route::post('employees/import', [EmployeeImportController::class, 'store'])
+            ->name('employees.import.store');
+
+    });
 
 /*
 |--------------------------------------------------------------------------
@@ -241,6 +256,13 @@ Route::middleware([
     ->middleware(['auth', 'role:administrador,supervisor']);
 });
 
+    // Importación masiva de equipos.
+    Route::get('equipment/import', [EquipmentImportController::class, 'create'])
+        ->name('equipment.import.create');
+
+    Route::post('equipment/import', [EquipmentImportController::class, 'store'])
+        ->name('equipment.import.store');
+
     // Inventario de equipos.
     Route::middleware(['auth', 'role:administrador,supervisor,tecnico-soporte'])->group(function () {
         Route::resource('equipment', EquipmentController::class);
@@ -256,6 +278,26 @@ Route::middleware([
             [EquipmentCategoryController::class, 'toggleStatus']
         )->name('equipment-categories.toggle-status');
     });
+
+
+// Administración de asignaciones de equipos.
+Route::middleware(['auth', 'role:administrador,supervisor'])
+    ->group(function () {
+
+        Route::get('equipment-assignments', [EquipmentAssignmentController::class, 'index'])
+            ->name('equipment-assignments.index');
+
+        Route::get('equipment-assignments/create', [EquipmentAssignmentController::class, 'create'])
+            ->name('equipment-assignments.create');
+
+        Route::post('equipment-assignments', [EquipmentAssignmentController::class, 'store'])
+            ->name('equipment-assignments.store');
+
+        Route::get('equipment-assignments/{equipmentAssignment}', [EquipmentAssignmentController::class, 'show'])
+            ->name('equipment-assignments.show');
+
+    });
+
 
 /*
 |--------------------------------------------------------------------------
