@@ -14,13 +14,25 @@
         </p>
     </div>
 
-    <a href="{{ route('equipment-assignments.create') }}"
-       class="btn btn-primary ms-auto">
+        <div class="d-flex justify-content-end align-items-center gap-2 flex-wrap ms-auto">
 
-        <i class="bi bi-plus-circle"></i>
-        Nueva asignación
+            <a href="{{ route('equipment-assignments.import.create') }}"
+            class="btn btn-outline-success">
 
-    </a>
+                <i class="bi bi-file-earmark-excel"></i>
+                Importar asignaciones
+
+            </a>
+
+            <a href="{{ route('equipment-assignments.create') }}"
+            class="btn btn-primary">
+
+                <i class="bi bi-plus-circle"></i>
+                Nueva asignación
+
+            </a>
+
+        </div>
 
 </div>
 

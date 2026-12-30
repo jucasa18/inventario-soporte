@@ -257,7 +257,21 @@
 
                    {{-- Administración --}}
 
-                                        {{-- Inventario --}}
+
+                    {{-- Equipos personales --}}
+                    @if(auth()->user()->role?->slug === 'empleado')
+
+                        <a href="{{ route('empleado.equipment.index') }}"
+                        class="{{ request()->routeIs('empleado.equipment.*') ? 'active' : '' }}">
+
+                            <i class="bi bi-pc-display"></i>
+                            Mis equipos
+
+                        </a>
+
+                    @endif
+
+                     {{-- Inventario --}}
                         @if(in_array(auth()->user()->role?->slug, [
                             'administrador',
                             'supervisor',
@@ -271,30 +285,44 @@
                                 <i class="bi bi-box-seam"></i>
                                 Consumibles
                             </a>
+
                             <a href="{{ route('equipment.index') }}"
                             class="{{ request()->routeIs('equipment.*') ? 'active' : '' }}">
                                 <i class="bi bi-pc-display"></i>
                                 Equipos
                             </a>
-                            @if(auth()->user()->role->slug === 'administrador' || auth()->user()->role->slug === 'supervisor')
-                            <a href="{{ route('equipment-categories.index') }}"
-                            class="{{ request()->routeIs('equipment-categories.*') ? 'active' : '' }}">
-                                <i class="bi bi-tags"></i>
-                                Categorías de equipos
-                            </a>
-                           @endif
 
-                            @if(in_array(auth()->user()->role?->slug, ['administrador', 'supervisor']))
+                            @if(in_array(auth()->user()->role?->slug, [
+                                'administrador',
+                                'supervisor'
+                            ]))
+
+                                <a href="{{ route('equipment-assignments.index') }}"
+                                class="{{ request()->routeIs('equipment-assignments.*') ? 'active' : '' }}">
+                                    <i class="bi bi-person-check"></i>
+                                    Asignaciones de equipos
+                                </a>
+
+                                <a href="{{ route('equipment-categories.index') }}"
+                                class="{{ request()->routeIs('equipment-categories.*') ? 'active' : '' }}">
+                                    <i class="bi bi-tags"></i>
+                                    Categorías de equipos
+                                </a>
 
                                 <a href="{{ route('consumable-categories.index') }}"
                                 class="{{ request()->routeIs('consumable-categories.*') ? 'active' : '' }}">
                                     <i class="bi bi-tags"></i>
-                                    Categorías
+                                    Categorías de consumibles
                                 </a>
 
                             @endif
 
-                        @endif
+@endif
+
+
+
+
+
                     @if(auth()->user()->role?->slug === 'administrador')
 
                         <div class="sidebar-section">Administración</div>

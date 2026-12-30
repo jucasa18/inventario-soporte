@@ -195,20 +195,57 @@
 
                     <div class="col-md-4">
                         <label class="form-label">Estado operativo *</label>
-                        <select name="status" class="form-select" required>
-                            @foreach([
-                                'available' => 'Disponible',
-                                'assigned' => 'Asignado',
-                                'maintenance' => 'En mantenimiento',
-                                'unavailable' => 'No disponible',
-                                'retired' => 'Baja'
-                            ] as $value => $label)
-                                <option value="{{ $value }}"
-                                    {{ old('status', $equipment->status) == $value ? 'selected' : '' }}>
-                                    {{ $label }}
-                                </option>
-                            @endforeach
-                        </select>
+                       <select name="status"
+                                    id="status"
+                                    class="form-select"
+                                    required>
+
+                                @if($hasActiveAssignment)
+
+                                    <option value="assigned" selected>
+                                        Asignado
+                                    </option>
+
+                                @else
+
+                                    <option value="">Seleccionar estado</option>
+
+                                    <option value="available"
+                                        @selected(old('status', $equipment->status) === 'available')>
+                                        Disponible
+                                    </option>
+
+                                    <option value="maintenance"
+                                        @selected(old('status', $equipment->status) === 'maintenance')>
+                                        Mantenimiento
+                                    </option>
+
+                                    <option value="unavailable"
+                                        @selected(old('status', $equipment->status) === 'unavailable')>
+                                        No disponible
+                                    </option>
+
+                                    <option value="retired"
+                                        @selected(old('status', $equipment->status) === 'retired')>
+                                        Retirado
+                                    </option>
+
+                                @endif
+
+                            </select>
+
+                            @if($hasActiveAssignment)
+
+                                <div class="form-text text-warning">
+
+                                    <i class="bi bi-lock"></i>
+
+                                    El estado está protegido porque el equipo tiene una
+                                    asignación activa. Registra su devolución para modificarlo.
+
+                                </div>
+
+                            @endif
                     </div>
 
                     <div class="col-md-4">

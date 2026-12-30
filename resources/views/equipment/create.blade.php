@@ -218,23 +218,29 @@
 
                     <div class="col-md-4">
                         <label class="form-label">Estado operativo *</label>
-                        <select name="status" class="form-select" required>
-                            <option value="available"
-                                @selected(old('status', 'available') === 'available')>
+                        <select name="status"
+                                id="status"
+                                class="form-select"
+                                required>
+
+                            <option value="">Seleccionar estado</option>
+
+                            <option value="available" @selected(old('status') === 'available')>
                                 Disponible
                             </option>
-                            <option value="maintenance"
-                                @selected(old('status') === 'maintenance')>
-                                En mantenimiento
+
+                            <option value="maintenance" @selected(old('status') === 'maintenance')>
+                                Mantenimiento
                             </option>
-                            <option value="unavailable"
-                                @selected(old('status') === 'unavailable')>
+
+                            <option value="unavailable" @selected(old('status') === 'unavailable')>
                                 No disponible
                             </option>
-                            <option value="retired"
-                                @selected(old('status') === 'retired')>
-                                Baja
+
+                            <option value="retired" @selected(old('status') === 'retired')>
+                                Retirado
                             </option>
+
                         </select>
                     </div>
 

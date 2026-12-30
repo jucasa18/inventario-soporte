@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\EquipmentAssignment;
 use App\Services\EquipmentAssignmentService;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class EquipmentAssignmentController extends Controller
 {
@@ -185,4 +186,28 @@ class EquipmentAssignmentController extends Controller
             'assignment' => $equipmentAssignment,
         ]);
     }
+
+        /**
+     * Generar comprobante PDF de asignación.
+     */
+    public function pdf(EquipmentAssignment $equipmentAssignment)
+    {
+        $equipmentAssignment->load([
+            'equipment.category',
+            'employee.department',
+            'assignedBy',
+            'equipmentReturn.receivedBy',
+        ]);
+
+        $pdf = Pdf::loadView('equipment-assignments.pdf', [
+            'assignment' => $equipmentAssignment,
+        ])->setPaper('letter', 'portrait');
+
+        return $pdf->stream(
+            'Resguardo-'
+            . $equipmentAssignment->assignment_number
+            . '.pdf'
+        );
+    }
+
 }

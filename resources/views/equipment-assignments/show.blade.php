@@ -15,15 +15,45 @@
             {{ $assignment->assignment_number }}
         </p>
 
+        <a href="{{ route('equipment-assignments.pdf', $assignment) }}"
+        class="btn btn-outline-danger"
+        target="_blank"
+        rel="noopener">
+
+            <i class="bi bi-file-earmark-pdf"></i>
+            Resguardo PDF
+
+        </a>
+
     </div>
 
-    <a href="{{ route('equipment-assignments.index') }}"
-       class="btn btn-outline-secondary">
+    <div class="d-flex justify-content-end align-items-center gap-2 flex-wrap ms-auto">
 
-        <i class="bi bi-arrow-left"></i>
-        Regresar
+        @if(
+            $assignment->status === 'active'
+            && !$assignment->equipmentReturn
+            && $assignment->equipment?->status === 'assigned'
+        )
 
-    </a>
+            <a href="{{ route('equipment-assignments.return.create', $assignment) }}"
+            class="btn btn-warning">
+
+                <i class="bi bi-arrow-return-left"></i>
+                Registrar devolución
+
+            </a>
+
+        @endif
+
+        <a href="{{ route('equipment-assignments.index') }}"
+        class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+            Regresar
+
+        </a>
+
+    </div>
 
 </div>
 
@@ -107,6 +137,12 @@
             </div>
 
         </div>
+
+
+
+
+
+
 
     </div>
 
@@ -292,6 +328,35 @@
         </div>
 
     </div>
+
+
+    <div class="d-flex justify-content-end align-items-center gap-2 flex-wrap ms-auto">
+
+    @if(
+        $assignment->status === 'active'
+        && !$assignment->equipmentReturn
+        && $assignment->equipment?->status === 'assigned'
+    )
+
+        <a href="{{ route('equipment-assignments.return.create', $assignment) }}"
+           class="btn btn-warning">
+
+            <i class="bi bi-arrow-return-left"></i>
+            Registrar devolución
+
+        </a>
+
+    @endif
+
+    <a href="{{ route('equipment-assignments.index') }}"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+        Regresar
+
+    </a>
+
+</div>
 
 </div>
 

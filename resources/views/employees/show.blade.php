@@ -100,4 +100,146 @@
 
     </div>
 
+    {{-- Historial de equipos --}}
+<div class="card border-0 shadow-sm mt-4">
+
+    <div class="card-header bg-white py-3">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+            <h6 class="mb-0">
+
+                <i class="bi bi-pc-display"></i>
+                Equipos y resguardos
+
+            </h6>
+
+            <span class="badge bg-success">
+
+                {{ $employee->equipmentAssignments->where('status', 'active')->count() }}
+                equipos asignados
+
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+
+                <tr>
+
+                    <th>Inventario</th>
+                    <th>Equipo</th>
+                    <th>Fecha de asignación</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acciones</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @forelse($employee->equipmentAssignments as $assignment)
+
+                    <tr>
+
+                        <td class="fw-semibold">
+
+                            {{ $assignment->equipment?->inventory_number ?? 'No disponible' }}
+
+                        </td>
+
+                        <td>
+
+                            {{ $assignment->equipment?->brand }}
+                            {{ $assignment->equipment?->model }}
+
+                            <div class="small text-muted">
+
+                                {{ $assignment->equipment?->category?->name }}
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            {{ $assignment->assigned_at?->format('d/m/Y') }}
+
+                        </td>
+
+                        <td>
+
+                            @if($assignment->status === 'active')
+
+                                <span class="badge bg-success">
+                                    Asignado
+                                </span>
+
+                            @else
+
+                                <span class="badge bg-secondary">
+                                    {{ $assignment->status === 'returned' ? 'Devuelto' : $assignment->status }}
+                                </span>
+
+                            @endif
+
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex justify-content-center gap-1">
+
+                                <a href="{{ route('equipment-assignments.show', $assignment) }}"
+                                   class="btn btn-sm btn-outline-info"
+                                   title="Consultar asignación">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                                <a href="{{ route('equipment-assignments.pdf', $assignment) }}"
+                                   class="btn btn-sm btn-outline-danger"
+                                   title="Resguardo PDF"
+                                   target="_blank"
+                                   rel="noopener">
+
+                                    <i class="bi bi-file-earmark-pdf"></i>
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                @empty
+
+                    <tr>
+
+                        <td colspan="5" class="text-center text-muted py-4">
+
+                            Este empleado no tiene historial de asignaciones.
+
+                        </td>
+
+                    </tr>
+
+                @endforelse
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
 @endsection

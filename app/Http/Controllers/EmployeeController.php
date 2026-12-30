@@ -197,9 +197,25 @@ class EmployeeController extends Controller
     /**
      * Mostrar información de un empleado.
      */
-    public function show(Employee $employee)
+   public function show(Employee $employee)
     {
-        $employee->load('department');
+        $employee->load([
+
+            'department',
+
+            'equipmentAssignments' => function ($query) {
+
+                $query->with([
+                    'equipment.category',
+                    'assignedBy',
+                    'equipmentReturn',
+                ])
+                    ->orderByDesc('assigned_at')
+                    ->orderByDesc('id');
+
+            },
+
+        ]);
 
         return view('employees.show', compact('employee'));
     }

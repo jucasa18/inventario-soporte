@@ -18,6 +18,9 @@ use App\Http\Controllers\EquipmentCategoryController;
 use App\Http\Controllers\EquipmentImportController;
 use App\Http\Controllers\EmployeeImportController;
 use App\Http\Controllers\EquipmentAssignmentController;
+use App\Http\Controllers\EquipmentAssignmentImportController;
+use App\Http\Controllers\EquipmentReturnController;
+use App\Http\Controllers\EmployeeEquipmentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -293,8 +296,37 @@ Route::middleware(['auth', 'role:administrador,supervisor'])
         Route::post('equipment-assignments', [EquipmentAssignmentController::class, 'store'])
             ->name('equipment-assignments.store');
 
+            // Importación masiva de asignaciones.
+            Route::get('equipment-assignments/import', [EquipmentAssignmentImportController::class, 'create'])
+                ->name('equipment-assignments.import.create');
+
+            Route::post('equipment-assignments/import', [EquipmentAssignmentImportController::class, 'store'])
+                ->name('equipment-assignments.import.store');
+
         Route::get('equipment-assignments/{equipmentAssignment}', [EquipmentAssignmentController::class, 'show'])
             ->name('equipment-assignments.show');
+
+            // Devolución de equipos.
+            Route::get('equipment-assignments/{equipmentAssignment}/return', [EquipmentReturnController::class, 'create'])
+                ->name('equipment-assignments.return.create');
+
+            Route::post('equipment-assignments/{equipmentAssignment}/return', [EquipmentReturnController::class, 'store'])
+                ->name('equipment-assignments.return.store');
+
+                Route::get('equipment-assignments/{equipmentAssignment}/pdf', [EquipmentAssignmentController::class, 'pdf'])
+                 ->name('equipment-assignments.pdf');
+
+    });
+
+    // Inventario personal del empleado.
+Route::middleware(['auth', 'role:empleado'])
+    ->group(function () {
+
+        Route::get('empleado/equipos', [EmployeeEquipmentController::class, 'index'])
+            ->name('empleado.equipment.index');
+
+        Route::get('empleado/equipos/{equipmentAssignment}/pdf', [EmployeeEquipmentController::class, 'pdf'])
+            ->name('empleado.equipment.pdf');
 
     });
 

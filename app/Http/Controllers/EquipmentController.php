@@ -5,6 +5,8 @@ use App\Models\Equipment;
 use App\Models\EquipmentCategory;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class EquipmentController extends Controller
 {
@@ -129,7 +131,6 @@ class EquipmentController extends Controller
                 'required',
                 Rule::in([
                     'available',
-                    'assigned',
                     'maintenance',
                     'unavailable',
                     'retired',
@@ -184,16 +185,21 @@ class EquipmentController extends Controller
     /**
      * Mostrar formulario de edición.
      */
-    public function edit(Equipment $equipment)
+   public function edit(Equipment $equipment)
     {
         $categories = EquipmentCategory::where('is_active', true)
             ->orWhere('id', $equipment->category_id)
             ->orderBy('name')
             ->get();
 
+        $hasActiveAssignment = $equipment->assignments()
+            ->where('status', 'active')
+            ->exists();
+
         return view('equipment.edit', compact(
             'equipment',
-            'categories'
+            'categories',
+            'hasActiveAssignment'
         ));
     }
 
@@ -269,7 +275,43 @@ class EquipmentController extends Controller
                 ]);
         }
 
-        $equipment->update($validated);
+            DB::transaction(function () use ($equipment, $validated) {
+
+            $lockedEquipment = Equipment::whereKey($equipment->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $hasActiveAssignment = $lockedEquipment->assignments()
+                ->where('status', 'active')
+                ->exists();
+
+            // Impedir cambios de estado con una asignación activa.
+            if (
+                $hasActiveAssignment
+                && $validated['status'] !== 'assigned'
+            ) {
+
+                throw ValidationException::withMessages([
+                    'status' => 'El equipo tiene una asignación activa. '
+                        . 'Primero debes registrar su devolución.',
+                ]);
+            }
+
+            // Impedir asignaciones sin empleado relacionado.
+            if (
+                !$hasActiveAssignment
+                && $validated['status'] === 'assigned'
+            ) {
+
+                throw ValidationException::withMessages([
+                    'status' => 'Debes utilizar el módulo de asignaciones '
+                        . 'para asignar este equipo a un empleado.',
+                ]);
+            }
+
+            $lockedEquipment->update($validated);
+
+        });
 
         return redirect()
             ->route('equipment.index')
