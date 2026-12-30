@@ -43,6 +43,19 @@ class EquipmentAssignmentService
                 ]);
             }
 
+            // Impedir asignaciones durante un mantenimiento.
+                    if (
+                        $equipment->maintenanceRecords()
+                            ->where('status', 'in_progress')
+                            ->exists()
+                    ) {
+
+                        throw ValidationException::withMessages([
+                            'equipment_id' =>
+                                'El equipo tiene un mantenimiento en proceso.',
+                        ]);
+                    }
+
             // Impedir asignaciones activas duplicadas.
             $activeAssignment = EquipmentAssignment::where(
                 'equipment_id',

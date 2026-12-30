@@ -21,6 +21,7 @@ use App\Http\Controllers\EquipmentAssignmentController;
 use App\Http\Controllers\EquipmentAssignmentImportController;
 use App\Http\Controllers\EquipmentReturnController;
 use App\Http\Controllers\EmployeeEquipmentController;
+use App\Http\Controllers\MaintenanceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -329,6 +330,41 @@ Route::middleware(['auth', 'role:empleado'])
             ->name('empleado.equipment.pdf');
 
     });
+
+    // Mantenimiento de equipos.
+Route::middleware([
+    'auth',
+    'role:administrador,supervisor,tecnico-soporte'
+])->group(function () {
+
+    Route::get('maintenance', [MaintenanceController::class, 'index'])
+        ->name('maintenance.index');
+
+    Route::get('maintenance/create', [MaintenanceController::class, 'create'])
+        ->middleware('role:administrador,supervisor')
+        ->name('maintenance.create');
+
+    Route::post('maintenance', [MaintenanceController::class, 'store'])
+        ->middleware('role:administrador,supervisor')
+        ->name('maintenance.store');
+
+    Route::get('maintenance/{maintenance}', [MaintenanceController::class, 'show'])
+        ->name('maintenance.show');
+
+    Route::post('maintenance/{maintenance}/start', [MaintenanceController::class, 'start'])
+        ->name('maintenance.start');
+
+    Route::get('maintenance/{maintenance}/complete', [MaintenanceController::class, 'completeForm'])
+        ->name('maintenance.complete.create');
+
+    Route::post('maintenance/{maintenance}/complete', [MaintenanceController::class, 'complete'])
+        ->name('maintenance.complete.store');
+
+    Route::post('maintenance/{maintenance}/cancel', [MaintenanceController::class, 'cancel'])
+        ->middleware('role:administrador,supervisor')
+        ->name('maintenance.cancel');
+
+});
 
 
 /*

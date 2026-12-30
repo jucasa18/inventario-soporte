@@ -297,6 +297,15 @@ class EquipmentController extends Controller
                 ]);
             }
 
+            $hasActiveMaintenance = $lockedEquipment->maintenanceRecords()
+                ->where('status', 'in_progress')
+                ->exists();
+
+
+         
+
+
+
             // Impedir asignaciones sin empleado relacionado.
             if (
                 !$hasActiveAssignment
@@ -308,6 +317,21 @@ class EquipmentController extends Controller
                         . 'para asignar este equipo a un empleado.',
                 ]);
             }
+
+
+               // Impedir cambios de disponibilidad durante el mantenimiento.
+            if (
+                $hasActiveMaintenance
+                && !$hasActiveAssignment
+                && $validated['status'] !== 'maintenance'
+            ) {
+
+                throw ValidationException::withMessages([
+                    'status' =>
+                        'Debes finalizar el mantenimiento antes de modificar el estado.',
+                ]);
+            }
+
 
             $lockedEquipment->update($validated);
 

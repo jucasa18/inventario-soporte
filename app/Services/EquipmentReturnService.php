@@ -77,6 +77,19 @@ class EquipmentReturnService
                 ]);
             }
 
+            // Impedir devoluciones durante un mantenimiento.
+            if (
+                $equipment->maintenanceRecords()
+                    ->where('status', 'in_progress')
+                    ->exists()
+            ) {
+
+                throw ValidationException::withMessages([
+                    'equipment' =>
+                        'Primero debes finalizar el mantenimiento del equipo.',
+                ]);
+            }
+
             // Evitar inconsistencias por asignaciones duplicadas.
             if (
                 EquipmentAssignment::where(
